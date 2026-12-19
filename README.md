@@ -20,7 +20,7 @@ Press any encoder to switch between the two rows.
 - **Tape loop:** Loop Spd changes playback speed and direction in octave steps. Length sets capture duration and can shorten a captured loop.
 The wet channel always processes the incoming send; the loop plays alongside it.
 
-- **Loop Vol** adjusts only the loop, from silence to roughly 2.75x; about 33% is unity. Above 75%, the dry input fades until it is silent at maximum when the track send is full. High levels can saturate the effect return.
+- **Loop Vol** adjusts only the loop, from silence to roughly 3x; about 33% is unity. Above 75%, the dry input fades until it is silent at maximum when the track send is full. High levels can saturate the effect return.
 - **Fragment:** records a rolling history of the incoming mono audio even at zero. While Looper is active, below 50%, it adds occasional randomly timed fragments from recent history to the loop return. Above 50%, the history plays continuously with crossfaded random selections, while the original tape is gradually reduced. Fragment size varies with Length (120 ms–1.2 seconds); playback waits for about one second of recorded history. Fragments follow Loop Spd with occasional octave and direction changes and random stereo placement. Loop Vol controls their level. The fragments bypass the Vibe effect.
 - **Spread:** continuously increases stereo width and gradually adds slow left–right panning to the tape and overdub layer. The Vibe effect return is mono. High settings can saturate the return.
 - **Looper:** Auto is the default. Off clears the loop. Auto clears the previous loop, waits for audible input and begins looping after 120 ms to one second depending on Length; it continues recording until the full three-second buffer is ready, independently of Length. Overdub records a separate layer up to 1.5 seconds long, regardless of Length and gradually refreshes it with new audible input. Hold freezes the current tape and layer; switch back to Overdub to continue recording. Hold on an empty tape stays empty.
@@ -29,7 +29,9 @@ Capture and loop playback are driven by incoming audio even when the sequencer i
 
 ## Display
 
-The effect screen shows the tape waveform, its three-second extent, the Length cursor and the selected Looper mode. The waveform and baseline turn red while Auto or Overdub is recording; Hold is gray. Waveform peaks are summarized incrementally from the tape and overdub layer and scaled relative to the strongest visible peak, so the display can lag changes slightly and is not an absolute level meter. The screen uses SDK 1.27 audio snapshots.
+Alpine shows four dials for the active encoder page. Loop Spd moves the moon across the sky and raises the mountains as night turns to day. The sky stays at night from 0 to 10 and in daylight from 90 to 100. Switching pages keeps the same sky.
+
+The 60 rounded bars show the three-second tape. The triangle marks Length. Loop Vol adjusts the bar heights slightly. Auto uses a light bulb, Overdub uses arrows, Hold uses a hand and Off uses pause bars. Recording turns the bars and baseline red. The screen reads SDK 1.27 audio snapshots of the tape and overdub layer and scales the peaks relative to the strongest visible peak. The waveform can lag changes slightly.
 
 ## Memory and limits
 

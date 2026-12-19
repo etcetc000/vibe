@@ -29,6 +29,10 @@ Record the machine revision, SDK revision and firmware image for each full pass.
 
 ## Its page and controls
 
+- [ ] Check that all four Alpine dials track their controls on both pages, including the Looper and Vibe detents. Press any encoder to switch pages. Check both graphics modes and reduced motion.
+- [ ] Sweep Loop Spd through 0, 10, 50, 90 and 100. Check for a stationary crescent at the low end, a rising mountain skyline and full sun at the high end. The sky should persist on page two.
+- [ ] Check the rounded red bars and baseline during capture, gray held tape, the Length triangle and the four mode icons. Verify the waveform fills past the triangle, changes in Overdub and clears on Off. Listen for glitches while turning knobs.
+
 - [ ] Vibe Prm, Spread, Length, Loop Spd, Loop Vol and Fragment through their whole ranges, both directions: the sound follows, with no clicks, jumps or
       silence at the ends; the value shown reads in its unit (Hz, ms, %, a name)
 - [ ] Choice controls move one choice per detent, both directions, and wrap or stop as the page says
@@ -130,5 +134,3 @@ Once the machine's catalog entry is merged and released (the beta site from `sta
 
 
 - [ ] Record in Overdub, switch to Hold and verify the tape and layer remain unchanged while input plays; switch back to Overdub and verify recording resumes. Confirm Hold on an empty tape stays empty, and Auto and Off clear the previous tape.
-
-- [ ] On the effect page, verify both parameter rows, the Length cursor, all four Looper icons, red recording and gray held tape. Check that the waveform fills and changes during overdubbing, and clears on Off. Verify smooth audio while the screen is visible.

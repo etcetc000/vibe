@@ -18,7 +18,7 @@
     {
       "id": "loopmod",
       "label": "Loop Spd",
-      "default": 0.57,
+      "default": 0.69,
       "mapping": {
         "kind": "linear",
         "minimum": 0,
@@ -54,6 +54,7 @@
     },
     {
       "id": "wetmode",
+      "control": 0,
       "label": "Vibe",
       "default": 0,
       "mapping": {
@@ -71,8 +72,9 @@
     },
     {
       "id": "balance",
+      "control": 1,
       "label": "Loop Vol",
-      "default": 0.3333333,
+      "default": 0.6,
       "mapping": {
         "kind": "linear",
         "minimum": 0,
@@ -82,6 +84,7 @@
     },
     {
       "id": "spread",
+      "control": 2,
       "label": "Spread",
       "default": 0,
       "mapping": {
@@ -93,8 +96,9 @@
     },
     {
       "id": "length",
+      "control": 3,
       "label": "Length",
-      "default": 0.4,
+      "default": 0.5,
       "mapping": {
         "kind": "linear",
         "minimum": 0,
@@ -109,14 +113,14 @@
     "transport": 1,
     "tailFrames": "unbounded",
     "display": {
-      "stateBytes": 24,
+      "stateBytes": 20,
       "stateAlignment": 4,
-      "paths": 4,
-      "points": 60,
-      "nodes": 18,
+      "paths": 0,
+      "points": 0,
+      "nodes": 227,
       "texts": 16,
-      "palette": 4,
-      "segmentPaths": 15,
+      "palette": 16,
+      "affine": 1,
       "audioTransport": 1,
       "audioWords": 122,
       "audioMode": 0

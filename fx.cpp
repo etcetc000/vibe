@@ -453,7 +453,7 @@ void process(State& s, Buffer b, const opxy::Transport& transport,
         }
     }
     const u32 grab_period = 276 + (wet_time >> 2);
-    const i32 history_tape_gain = density > 16384 ? 32767 - static_cast<i32>((density - 16384) * 13 / 10) : 32767;
+    const i32 history_tape_gain = density > 16384 ? 32767 - static_cast<i32>((density - 16384) / 2) : 32767;
     const u32 active_looper = mode;
     for (u32 i = 0; i < opxy::block_frames / 4; ++i) {
         if (s.smoothed[4] != targets[4]) s.smoothed[4] = smooth_control(s.smoothed[4], targets[4]);
@@ -523,11 +523,13 @@ void process(State& s, Buffer b, const opxy::Transport& transport,
             if (!continuous && fragment_remaining < fade) fade = fragment_remaining;
             const i32 level = q15(static_cast<i32>(fade * 252u), static_cast<i32>(density));
             i32 added = q15(grain, level);
+            added = added * 2 + added / 4;
             i32 fragment_l = q15(added, 16384 + static_cast<i32>(current_pan));
             i32 fragment_r = q15(added, 32767 - static_cast<i32>(current_pan));
             if (continuous && next_length) {
                 const i32 next_grain = fragment_sample(b, next_start, next_length, next_head);
-                const i32 next_added = q15(next_grain, level);
+                i32 next_added = q15(next_grain, level);
+                next_added = next_added * 2 + next_added / 4;
                 const i32 pan = static_cast<i32>((random_state >> 8) & 16383u);
                 const i32 fade_next = static_cast<i32>(((110u - fragment_remaining) * 4096u) / 110u);
                 fragment_l = mix12(fragment_l, q15(next_added, 16384 + pan), fade_next);
@@ -572,10 +574,10 @@ void process(State& s, Buffer b, const opxy::Transport& transport,
                 }
             }
         }
-        const i32 loop_gain = s.smoothed[4] > 24575 ? 24575 + (s.smoothed[4] - 24575) * 2 / 3 : s.smoothed[4];
+        const i32 loop_gain = s.smoothed[4];
         const i32 dry_gain = s.smoothed[4] <= 24575 ? 32767 : (32767 - s.smoothed[4]) * 4;
         const i32 lo_l = q15(loop_l, loop_gain), lo_r = q15(loop_r, loop_gain);
-        // Loop gain rises more gently while the dry signal fades above 75%.
+        // The dry signal fades above 75% as loop gain continues to rise.
         const i32 out_l = wet_add(wet_l, clamp24(lo_l * 3) * 256);
         const i32 out_r = wet_add(wet_r, clamp24(lo_r * 3) * 256);
         for (u32 j = 0; j < 4; ++j) {
