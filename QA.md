@@ -58,7 +58,7 @@ Record the machine revision, SDK revision and firmware image for each full pass.
 - [ ] Auto waits for input, starts after 120 ms to one second depending on Length, records the full three seconds even at short Length, and reveals the retained audio when Length increases;
       silence at the start must not produce a silent locked loop.
 - [ ] Overdub captures the original, then records and plays a separate layer up to 1.5 seconds even at short Length. Verify the original remains, the layer refreshes on audible input, quiet input leaves it intact.
-- [ ] Check Loop Vol with both channels sounding. Test Fragment below and above 50%: occasional playback becomes continuous with smooth crossfades, and the original tape recedes. Test both loop directions and short Length, and confirm Looper Off stops Fragment playback. Check the stereo result on headphones.
+- [ ] Check Loop Vol with both channels sounding: silence at minimum, approximately unity at one third, and roughly 2.75x at maximum. With the track send fully up, verify the dry input fades above 75% and disappears at maximum; with a partial send some dry remains. Listen for clipping at high levels. Test Fragment below and above 50%: occasional playback becomes continuous with smooth crossfades, and the original tape recedes. Test both loop directions and short Length, and confirm Looper Off stops Fragment playback. Check the stereo result on headphones.
 - [ ] With Auto active, stop and restart the sequencer: the captured loop continues; select Off to clear it.
       Wet effect tails may continue; check that they do not click.
 - [ ] Put Vibe on both sends, use different modes/captures, then change one:
@@ -128,3 +128,7 @@ Once the machine's catalog entry is merged and released (the beta site from `sta
 - MIDI note control, separate freeze, ramping and most hidden pedal settings
   are not provided. Hardware CPU and sound have not yet been measured.
 
+
+- [ ] Record in Overdub, switch to Hold and verify the tape and layer remain unchanged while input plays; switch back to Overdub and verify recording resumes. Confirm Hold on an empty tape stays empty, and Auto and Off clear the previous tape.
+
+- [ ] On the effect page, verify both parameter rows, the Length cursor, all four Looper icons, red recording and gray held tape. Check that the waveform fills and changes during overdubbing, and clears on Off. Verify smooth audio while the screen is visible.

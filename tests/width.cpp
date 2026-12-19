@@ -8,7 +8,7 @@ static opxy::i32 opt(unsigned i,unsigned n) {
 static unsigned long long measure(unsigned setting) {
     vibe::initialize(state);
     for (unsigned i=0;i<12;++i) p[i]=0;
-    p[2]=0; p[6]=opt(setting,3); p[4]=opt(1,6); p[3]=opt(0,4);
+    p[2]=0; p[5]=2147483647; p[6]=opt(setting,3); p[4]=opt(1,6); p[3]=opt(0,4);
     unsigned long long sides=0;
     for (unsigned block=0;block<800;++block) {
         for (unsigned i=0;i<64;++i) {
@@ -27,7 +27,7 @@ static bool moving_loop_pan() {
     for (unsigned i=0;i<vibe::used_words;++i) mem[i]=0;
     vibe::initialize(state);
     for (unsigned i=0;i<12;++i) p[i]=0;
-    p[1]=opt(5,8); p[3]=opt(1,3); p[4]=opt(1,6);
+    p[1]=opt(5,8); p[3]=opt(1,4); p[4]=opt(1,6);
     p[5]=1431655765; p[6]=2147483647;
     state.captured=1; state.previous_mode=1; state.loop_length=1764;
     for (unsigned i=0;i<1764;++i) vibe::tape_put({mem,vibe::used_words},i,4000 * 256);

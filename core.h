@@ -1,8 +1,6 @@
 #pragma once
 #include <opxy/effect.hpp>
-
-// Keep in sync with the Looper labels in definition.json when re-enabling.
-#define VIBE_ENABLE_HOLD 0
+#include <opxy/telemetry.hpp>
 
 namespace vibe {
 // The scratch buffer belongs to the send slot, not the effect. Positions count
@@ -20,7 +18,7 @@ const opxy::u32 allpass_base = reverb_base + 8 * reverb_line;
 const opxy::u32 used_words = allpass_base + 4 * allpass_line;
 
 struct State {
-    opxy::u32 clear_pos, ring_write, ring_valid, loop_start, loop_length;
+    opxy::u32 clear_pos, ring_write, ring_valid, loop_start, loop_length, visual_bin;
     opxy::u32 captured, previous_mode, was_playing, listening;
     opxy::i32 loop_head, loop_gain, overdub_envelope, overdub_mix;
     opxy::u32 overdub_active;
@@ -46,8 +44,12 @@ struct State {
     opxy::u32 modulation_phase;
     opxy::i32 chorus_lag[2];
     opxy::i32 phaser_x[2][6], phaser_y[2][6], phaser_feedback[2];
+void process(State& state, opxy::Buffer buffer, const opxy::Transport& transport,
+             opxy::Channel left, opxy::Channel right, opxy::Parameters parameters, const opxy::AudioContext& audio);
 };
 void initialize(State& state);
 void process(State& state, opxy::Buffer buffer, const opxy::Transport& transport,
              opxy::Channel left, opxy::Channel right, opxy::Parameters parameters);
+void process(State& state, opxy::Buffer buffer, const opxy::Transport& transport,
+             opxy::Channel left, opxy::Channel right, opxy::Parameters parameters, const opxy::AudioContext& audio);
 }

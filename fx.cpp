@@ -277,7 +277,7 @@ void grab(State& s, Buffer b, u32 period, i32 rate, i32 in_l, i32 in_r, i32& l, 
     if(++s.grab_counter>=period)s.grab_counter=0;
     i32 sample=wet_tap_mono(b,s.grab_head);s.grab_head=(s.grab_head+static_cast<u32>(rate))&wet_q8_mask;
     if(s.grab_fade){sample=wet_mix(sample,wet_tap_mono(b,s.grab_old),static_cast<i32>(s.grab_fade*16));s.grab_old=(s.grab_old+static_cast<u32>(rate))&wet_q8_mask;--s.grab_fade;}
-    b.words[wet_base+s.wet_write]=in_l;s.wet_write=(s.wet_write+1)&wet_mask;if(s.wet_valid<wet_frames)++s.wet_valid;l=r=sample;
+    b.words[wet_base+s.wet_write]=in_l;s.wet_write=(s.wet_write+1)&wet_mask;if(s.wet_valid<wet_frames)++s.wet_valid;l=r=wet_gain(sample,23170);
 }
 u32 modulation_wave(u32 phase) {
     const u32 x = phase >> 16;
@@ -346,19 +346,11 @@ void process(State& s, Buffer b, const opxy::Transport& transport,
         for (u32 i = 0; i < opxy::block_frames; ++i) left[i] = right[i] = 0;
         return;
     }
-    const u32 selected_mode = choice(p[3], VIBE_ENABLE_HOLD ? 4 : 3);
-    const u32 mode = !VIBE_ENABLE_HOLD && selected_mode == 2 ? 3 : selected_mode;
+    const u32 selected_mode = choice(p[3], 4);
+    const u32 mode = selected_mode == 2 ? 3 : selected_mode == 3 ? 2 : selected_mode;
     // Hold metadata stays in the send scratch across effect resets. Audio is
     // only restored when both markers and all recorded bounds are valid.
     u32* const saved = reinterpret_cast<u32*>(b.words + wet_base - 22);
-    if (!s.controls_ready && mode == 2 && saved[0] == 0x56494247u && saved[1] == 0x484f4c44u &&
-        saved[2] < loop_frames && saved[3] >= 256 && saved[3] <= loop_frames &&
-        saved[4] <= layer_frames && saved[5] <= saved[4]) {
-        s.loop_start = saved[2]; s.loop_length = saved[3];
-        s.ring_valid = saved[3]; s.ring_write = ring_index(saved[2] + saved[3]);
-        s.layer_length = saved[4]; s.layer_valid = saved[5]; s.captured = 1;
-        s.overdub_position = saved[5] < saved[4] ? saved[5] : 0;
-    }
     // Fragment bookkeeping occupies sixteen words at the end of scratch, outside
     // the rolling audio ring; initialize before reading any prior contents.
     u32* const fragment_state = reinterpret_cast<u32*>(b.words + wet_base - 16);
@@ -561,7 +553,7 @@ void process(State& s, Buffer b, const opxy::Transport& transport,
         const i32 record_mono = (x_l + x_r) / 2 + (wet_l >> 9) / 2;
         s.tape_record_lp[0] += ((record_mono - s.tape_record_lp[0]) * 3) / 8;
         s.tape_record_lp[1] += ((s.tape_record_lp[0] - s.tape_record_lp[1]) * 3) / 8;
-        if (mode != 0 && (!s.captured || auto_filling)) {
+        if (mode != 0 && mode != 2 && (!s.captured || auto_filling)) {
             if (feed_l > 512 || feed_l < -512) s.listening = 1;
             if (s.listening && tape_tick) {
                 // Record the incoming signal and some of the wet sound,
@@ -580,21 +572,41 @@ void process(State& s, Buffer b, const opxy::Transport& transport,
                 }
             }
         }
-        const i32 loop_gain = s.smoothed[4];
+        const i32 loop_gain = s.smoothed[4] > 24575 ? 24575 + (s.smoothed[4] - 24575) * 2 / 3 : s.smoothed[4];
+        const i32 dry_gain = s.smoothed[4] <= 24575 ? 32767 : (32767 - s.smoothed[4]) * 4;
         const i32 lo_l = q15(loop_l, loop_gain), lo_r = q15(loop_r, loop_gain);
-        // Linear 0 to 1.5x loop gain; wet gain is independent.
-        const i32 out_l = wet_add(wet_l, clamp24(lo_l + lo_l / 2) * 256);
-        const i32 out_r = wet_add(wet_r, clamp24(lo_r + lo_r / 2) * 256);
+        // Loop gain rises more gently while the dry signal fades above 75%.
+        const i32 out_l = wet_add(wet_l, clamp24(lo_l * 3) * 256);
+        const i32 out_r = wet_add(wet_r, clamp24(lo_r * 3) * 256);
         for (u32 j = 0; j < 4; ++j) {
-            left[4*i+j] = wet_mix(s.half_previous[0], out_l, static_cast<i32>((j+1)*1024));
-            right[4*i+j] = wet_mix(s.half_previous[1], out_r, static_cast<i32>((j+1)*1024));
+            left[4*i+j] = wet_add(wet_mix(s.half_previous[0], out_l, static_cast<i32>((j+1)*1024)), wet_gain(left[4*i+j], dry_gain));
+            right[4*i+j] = wet_add(wet_mix(s.half_previous[1], out_r, static_cast<i32>((j+1)*1024)), wet_gain(right[4*i+j], dry_gain));
         }
         s.half_previous[0] = out_l; s.half_previous[1] = out_r;
     }
-    if (mode == 2 && s.captured) {
-        saved[2] = s.loop_start; saved[3] = s.loop_length;
-        saved[4] = s.layer_length; saved[5] = s.layer_valid;
-        saved[0] = 0x56494247u; saved[1] = 0x484f4c44u;
+
+}
+void process(State& s, Buffer b, const opxy::Transport& transport, opxy::Channel left,
+             opxy::Channel right, opxy::Parameters p, const opxy::AudioContext& audio) {
+    process(s, b, transport, left, right, p);
+    if (!b.words || b.count < used_words) { audio.publish_word(120, 0); return; }
+    const u32 mode = choice(p[3], 4);
+    const u32 count = s.captured ? s.loop_length : s.ring_valid;
+    const u32 start = s.captured ? s.loop_start : ring_index(s.ring_write + loop_frames - s.ring_valid);
+    const u32 bin = s.visual_bin;
+    s.visual_bin = bin == 119 ? 0 : bin + 1;
+    const u32 begin = bin * loop_frames / 120, end = (bin + 1) * loop_frames / 120;
+    i32 peak = 0;
+    for (u32 at = begin; at < end && at < count; at += 12) {
+        i32 sample = tape_get(b, ring_index(start + at));
+        if (s.captured && s.layer_length && at % s.layer_length < s.layer_valid)
+            sample += tape_get(b, layer_base + at % s.layer_length) / 2;
+        if (sample < 0) sample = -sample;
+        if (sample > peak) peak = sample;
     }
+    audio.publish_word(bin, static_cast<u32>(peak));
+    const bool recording = mode == 2 || (mode == 1 && (!s.captured || b.words[wet_base - 1]));
+    audio.publish_word(120, count);
+    audio.publish_word(121, recording ? 1 : 0);
 }
 } // namespace vibe

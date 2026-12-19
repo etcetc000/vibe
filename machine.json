@@ -1,6 +1,7 @@
 {
   "schema": 1,
-  "sdk": "1.9",
+  "sdk": "1.27",
   "kind": "effect",
+  "dryLevel": 0,
   "description": "A micro-looper inspired by Mood, and ambient effect with reverb, delay, modulation and randomized tape fragments."
 }

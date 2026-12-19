@@ -63,7 +63,7 @@ static bool auto_capture_and_stop() {
     defaults();
     std::memset(memory_a, 0, sizeof(memory_a));
     vibe::initialize(state_a);
-    controls[3] = option(1, 3);
+    controls[3] = option(1, 4);
     for (unsigned k = 0; k < 100; ++k) block(state_a, memory_a, true, 0);
     if (!check(!state_a.captured && !state_a.ring_valid, "auto captured silence")) return false;
     for (unsigned k = 0; k < 90; ++k) block(state_a, memory_a, true, 536870912);
@@ -84,7 +84,7 @@ static bool auto_starts_before_full_capture() {
     std::memset(memory_a, 0x5a, sizeof(memory_a));
     vibe::initialize(state_a);
     controls[7] = max_word; // maximum Length
-    controls[3] = option(1, 3); // Auto
+    controls[3] = option(1, 4); // Auto
     for (unsigned k = 0; k < 700; ++k) block(state_a, memory_a, true, 536870912);
     if (!check(state_a.captured && state_a.loop_length >= 11025 && state_a.loop_length < 11625,
                "Auto did not start after one third of the selected length")) return false;
@@ -103,13 +103,13 @@ static bool hold_overdub_and_independence() {
     std::memset(memory_a, 0, sizeof(memory_a));
     std::memset(memory_b, 0, sizeof(memory_b));
     vibe::initialize(state_a); vibe::initialize(state_b);
-    controls[3] = option(1, 3);
+    controls[3] = option(1, 4);
     for (unsigned k = 0; k < 90; ++k) block(state_a, memory_a, true, 268435456);
     block(state_a, memory_a, true, 0);
     if (!check(state_a.captured && state_a.loop_length >= 1323, "hold did not record audio")) return false;
     const u32 index = vibe::ring_index(state_a.loop_start + 1);
     const i32 before = vibe::tape_get({memory_a + 1, vibe::used_words}, index);
-    controls[3] = option(2, 3);
+    controls[3] = option(2, 4);
     for (unsigned k = 0; k < 1100; ++k) block(state_a, memory_a, true, 1073741824);
     if (!check(vibe::tape_get({memory_a + 1, vibe::used_words}, index) == before, "overdub altered original capture")) return false;
     if (!check(state_a.layer_valid == state_a.layer_length, "overdub did not record its layer")) return false;
@@ -130,12 +130,12 @@ static bool long_capture_wraps() {
     std::memset(memory_a, 0, sizeof(memory_a));
     vibe::initialize(state_a);
     controls[7] = max_word;
-    controls[3] = option(1, 3);
+    controls[3] = option(1, 4);
     for (u32 i = (vibe::loop_frames * 3 + 3) / 4; i < (vibe::history_base * 3) / 4; ++i) memory_a[i + 1] = 0x12345678;
     for (unsigned k = 0; k < 2200; ++k) block(state_a, memory_a, true, 268435456);
     if (!check(state_a.ring_valid == vibe::loop_frames && state_a.ring_write < vibe::loop_frames,
                "long recording ring did not wrap safely")) return false;
-    controls[3] = option(1, 3);
+    controls[3] = option(1, 4);
     block(state_a, memory_a, true, 0);
     for (u32 i = (vibe::loop_frames * 3 + 3) / 4; i < (vibe::history_base * 3) / 4; ++i)
         if (!check(memory_a[i + 1] == 0x12345678, "reserved tape memory was overwritten")) return false;
@@ -146,7 +146,7 @@ static bool overdub_waits_for_input() {
     defaults();
     std::memset(memory_a, 0, sizeof(memory_a));
     vibe::initialize(state_a);
-    controls[3] = option(2, 3);
+    controls[3] = option(2, 4);
     for (unsigned k = 0; k < 100; ++k) block(state_a, memory_a, true, 32);
     if (!check(!state_a.captured && !state_a.ring_valid, "overdub captured quiet input")) return false;
     for (unsigned k = 0; k < 20; ++k) block(state_a, memory_a, true, 268435456);
@@ -200,7 +200,7 @@ static bool fragments_history_and_stop() {
     u32* state = reinterpret_cast<u32*>(memory_a + base);
     if (!check(state[1] > 2048 && state[4] == 0, "history or zero-density behavior wrong")) return false;
     controls[2] = max_word;
-    controls[3] = option(1, 3);
+    controls[3] = option(1, 4);
     for (unsigned k = 0; k < 450; ++k) {
         block(state_a, memory_a, true, 268435456);
         if (!check(state[4] == 0, "fragment started before enough history")) return false;
@@ -227,7 +227,7 @@ static bool modes_and_extremes() {
     defaults();
     std::memset(memory_a, 0, sizeof(memory_a));
     vibe::initialize(state_a);
-    controls[3] = option(1, 3);
+    controls[3] = option(1, 4);
     for (unsigned k = 0; k < 90; ++k) block(state_a, memory_a, true, 536870912);
     if (!check(state_a.captured, "mode test could not capture")) return false;
     u32 random = 7;

@@ -40,13 +40,14 @@
     {
       "id": "capture",
       "label": "Looper",
-      "default": 0.5,
+      "default": 0.375,
       "mapping": {
         "kind": "enum",
         "labels": [
           "Off",
           "Auto",
-          "Overdub"
+          "Overdub",
+          "Hold"
         ]
       },
       "display": "enum"
@@ -71,7 +72,7 @@
     {
       "id": "balance",
       "label": "Loop Vol",
-      "default": 0.6666667,
+      "default": 0.3333333,
       "mapping": {
         "kind": "linear",
         "minimum": 0,
@@ -105,6 +106,20 @@
   "presets": {},
   "resources": {
     "bufferBytes": 516096,
-    "transport": 1
+    "transport": 1,
+    "tailFrames": "unbounded",
+    "display": {
+      "stateBytes": 24,
+      "stateAlignment": 4,
+      "paths": 4,
+      "points": 60,
+      "nodes": 18,
+      "texts": 16,
+      "palette": 4,
+      "segmentPaths": 15,
+      "audioTransport": 1,
+      "audioWords": 122,
+      "audioMode": 0
+    }
   }
 }
